@@ -1,16 +1,373 @@
 ---
+export const prerender = false;
 
+import { getBlogPosts, getCategories, getTags } from '../lib/blog-service';
+import PostList from '../components/admin/PostList.astro';
+import PostEditor from '../components/admin/PostEditor.astro';
+
+// Fetch data
+const postsResult = await getBlogPosts({ limit: 100 });
+const posts = postsResult.posts;
+const categories = await getCategories();
+const tags = await getTags();
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Admin Blog - Panel de Administración</title>
+
+	<!-- Favicon -->
+	<link rel="icon" type="image/x-icon" href="/favicon.ico" />
+	<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+	<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+	<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+	<link rel="manifest" href="/site.webmanifest" />
+	<meta name="theme-color" content="#0d6efd" />
+
+	<!-- Bootstrap CSS -->
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+	<!-- Quill Editor CSS -->
+	<link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet" />
+
+	<!-- Bootstrap Icons -->
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
+
+	<!-- Estilos personalizados - CSS externo -->
+	<link rel="stylesheet" href="/src/styles/admin-panel.css" />
+
+	<style>
+		/* Estilos inline solo para sobrescribir Bootstrap si es necesario */
+		.post-item.active {
+			background-color: #e7f1ff;
+			border-left: 3px solid #0d6efd;
+		}
+
+		.post-item:hover {
+			background-color: #f8f9fa;
+		}
+
+		.post-list-container {
+			max-height: 80vh;
+			overflow-y: auto;
+		}
+
+		#editor {
+			height: 300px;
+		}
+
+		.post-item {
+			transition: background-color 0.2s ease;
+		}
+
+		.status-published {
+			color: #198754;
+		}
+
+		.status-draft {
+			color: #6c757d;
+		}
+
+		.badge-featured {
+			background-color: #ffc107;
+			color: #000;
+		}
+
+		/* Mobile Optimizations */
+		@media (max-width: 768px) {
+			.container-fluid {
+				padding-left: 0.5rem;
+				padding-right: 0.5rem;
+			}
+
+			.card {
+				margin-bottom: 1rem;
+			}
+
+			.card-body {
+				padding: 1rem;
+			}
+
+			.navbar-brand {
+				font-size: 1rem;
+			}
+
+			.post-item {
+				padding: 0.75rem;
+			}
+
+			/* Stack sidebar on top on mobile */
+			.col-md-4 {
+				margin-bottom: 1.5rem;
+			}
+
+			/* Reduce Quill editor height on mobile */
+			#editor {
+				min-height: 200px !important;
+			}
+
+			/* Make buttons full width on mobile */
+			.btn-group {
+				width: 100%;
+			}
+
+			.btn-group .btn {
+				flex: 1;
+			}
+		}
+
+		@media (max-width: 576px) {
+			.navbar-brand {
+				font-size: 0.875rem;
+			}
+
+			.navbar-brand .me-2 {
+				display: none; /* Hide icon on very small screens */
+			}
+
+			h2, h3 {
+				font-size: 1.25rem;
+			}
+
+			.btn-sm {
+				font-size: 0.75rem;
+				padding: 0.25rem 0.5rem;
+			}
+		}
+	</style>
+</head>
+<body class="bg-light">
+	<!-- Navbar -->
+	<nav class="navbar navbar-dark bg-primary shadow-sm">
+		<div class="container-fluid">
+			<span class="navbar-brand mb-0 h1">
+				<i class="bi bi-pen-fill me-2"></i>
+				Panel de Administración del Blog
+			</span>
+			<button class="btn btn-light btn-sm" onclick="location.reload()">
+				<i class="bi bi-arrow-clockwise"></i> Recargar
+			</button>
+		</div>
+	</nav>
+
+	<div class="container-fluid py-4">
+		<div class="row">
+			<!-- Sidebar con lista de posts -->
+			<div class="col-md-4">
+				<PostList posts={posts} />
+			</div>
+
+			<!-- Editor principal -->
+			<div class="col-md-8">
+				<PostEditor categories={categories} tags={tags} />
+			</div>
+		</div>
+	</div>
+
+	<!-- Bootstrap Bundle -->
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+	<!-- Quill Editor -->
+	<script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+
+	<!-- Data en JavaScript - Pasar datos del servidor al cliente -->
+	<script define:vars={{ posts: JSON.stringify(posts), categories: JSON.stringify(categories), tags: JSON.stringify(tags) }} is:inline>
+		window.postsData = JSON.parse(posts);
+		window.categoriesData = JSON.parse(categories);
+		window.tagsData = JSON.parse(tags);
+	</script>
+
+	<!-- Lógica TypeScript -->
+	<script>
+		import type { BlogPostWithRelations, BlogCategory, BlogTag } from '../types/blog';
+
+		// Declarar Quill y datos desde CDN/window
+		declare const Quill: any;
+		declare global {
+			interface Window {
+				postsData: BlogPostWithRelations[];
+				categoriesData: BlogCategory[];
+				tagsData: BlogTag[];
+			}
+		}
+
+		let quill: any;
+
+		// Inicializar editor Quill
+		function initQuill(): void {
+			quill = new Quill('#editor', {
+				theme: 'snow',
+				modules: {
+					toolbar: [
+						[{ header: [1, 2, 3, false] }],
+						['bold', 'italic', 'underline', 'strike'],
+						['blockquote', 'code-block'],
+						[{ list: 'ordered' }, { list: 'bullet' }],
+						[{ color: [] }, { background: [] }],
+						['link', 'image'],
+						['clean'],
+					],
+				},
+				placeholder: 'Escribe tu contenido aquí...',
+			});
+
+			// Configurar submit del formulario
+			const form = document.getElementById('blogForm');
+			if (form) {
+				form.addEventListener('submit', handleSubmit);
+			}
+		}
+
+		// Cargar post en el formulario
+		function editPost(postId: string): void {
+			const post = window.postsData.find((p: BlogPostWithRelations) => p.id === postId);
+			if (!post) return;
+
+			(document.getElementById('postId') as HTMLInputElement).value = post.id;
+			(document.getElementById('slug') as HTMLInputElement).value = post.slug;
+			(document.getElementById('title') as HTMLInputElement).value = post.title;
+			(document.getElementById('description') as HTMLTextAreaElement).value = post.description;
+			(document.getElementById('isPublished') as HTMLInputElement).checked = post.is_published;
+			(document.getElementById('isFeatured') as HTMLInputElement).checked = post.is_featured;
+			(document.getElementById('heroImageUrl') as HTMLInputElement).value = post.hero_image_url || '';
+			(document.getElementById('heroImageAlt') as HTMLInputElement).value = post.hero_image_alt || '';
+
+			quill.root.innerHTML = post.content;
+
+			const categorySelect = document.getElementById('selectedCategories') as HTMLSelectElement;
+			Array.from(categorySelect.options).forEach((option) => {
+				option.selected = post.categories.some((c: BlogCategory) => c.id === option.value);
+			});
+
+			const tagSelect = document.getElementById('selectedTags') as HTMLSelectElement;
+			Array.from(tagSelect.options).forEach((option) => {
+				option.selected = post.tags.some((t: BlogTag) => t.id === option.value);
+			});
+
+			(document.getElementById('seoMetaTitle') as HTMLInputElement).value = post.seo_meta_title || '';
+			(document.getElementById('seoMetaDescription') as HTMLTextAreaElement).value = post.seo_meta_description || '';
+			(document.getElementById('seoKeywords') as HTMLInputElement).value = post.seo_keywords?.join(', ') || '';
+			(document.getElementById('seoCanonicalUrl') as HTMLInputElement).value = post.seo_canonical_url || '';
+
+			(document.getElementById('deleteBtn') as HTMLElement).style.display = 'inline-block';
+
+			document.querySelectorAll('.post-item').forEach((item) => {
+				item.classList.remove('active');
+			});
+			document.querySelector(`[data-post-id="${postId}"]`)?.classList.add('active');
+
+			window.scrollTo({ top: 0, behavior: 'smooth' });
+		}
+
+		// Nuevo post
+		function newPost(): void {
+			clearForm();
+			(document.getElementById('slug') as HTMLInputElement).focus();
+		}
+
+		// Limpiar formulario
+		function clearForm(): void {
+			(document.getElementById('blogForm') as HTMLFormElement).reset();
+			(document.getElementById('postId') as HTMLInputElement).value = '';
+			quill.setText('');
+			(document.getElementById('deleteBtn') as HTMLElement).style.display = 'none';
+			document.querySelectorAll('.post-item').forEach((item) => {
+				item.classList.remove('active');
+			});
+		}
+
+		// Manejar submit
+		async function handleSubmit(e: Event): Promise<void> {
+			e.preventDefault();
+
+			const content = quill.root.innerHTML;
+
+			const formData = {
+				id: (document.getElementById('postId') as HTMLInputElement).value || undefined,
+				slug: (document.getElementById('slug') as HTMLInputElement).value,
+				title: (document.getElementById('title') as HTMLInputElement).value,
+				description: (document.getElementById('description') as HTMLTextAreaElement).value,
+				content: content,
+				is_published: (document.getElementById('isPublished') as HTMLInputElement).checked,
+				is_featured: (document.getElementById('isFeatured') as HTMLInputElement).checked,
+				hero_image_url: (document.getElementById('heroImageUrl') as HTMLInputElement).value || null,
+				hero_image_alt: (document.getElementById('heroImageAlt') as HTMLInputElement).value || null,
+				seo_meta_title: (document.getElementById('seoMetaTitle') as HTMLInputElement).value || null,
+				seo_meta_description: (document.getElementById('seoMetaDescription') as HTMLTextAreaElement).value || null,
+				seo_keywords: (document.getElementById('seoKeywords') as HTMLInputElement).value
+					? (document.getElementById('seoKeywords') as HTMLInputElement).value.split(',').map((k) => k.trim())
+					: null,
+				seo_canonical_url: (document.getElementById('seoCanonicalUrl') as HTMLInputElement).value || null,
+				categories: Array.from((document.getElementById('selectedCategories') as HTMLSelectElement).selectedOptions).map((o) => o.value),
+				tags: Array.from((document.getElementById('selectedTags') as HTMLSelectElement).selectedOptions).map((o) => o.value),
+			};
+
+			try {
+				const url = formData.id ? `/api/posts/${formData.id}` : '/api/posts';
+				const method = formData.id ? 'PUT' : 'POST';
+
+				const response = await fetch(url, {
+					method,
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify(formData),
+				});
+
+				if (!response.ok) throw new Error('Error saving post');
+
+				alert('¡Post guardado exitosamente!');
+				location.reload();
+			} catch (error) {
+				console.error('Error:', error);
+				alert('Error al guardar el post. Revisa la consola.');
+			}
+		}
+
+		// Eliminar post
+		async function deletePost(): Promise<void> {
+			const postId = (document.getElementById('postId') as HTMLInputElement).value;
+			if (!postId) return;
+
+			if (!confirm('¿Estás seguro de eliminar este post?')) return;
+
+			try {
+				const response = await fetch(`/api/posts/${postId}`, {
+					method: 'DELETE',
+				});
+
+				if (!response.ok) throw new Error('Error deleting post');
+
+				alert('¡Post eliminado exitosamente!');
+				location.reload();
+			} catch (error) {
+				console.error('Error:', error);
+				alert('Error al eliminar el post.');
+			}
+		}
+
+		// Exponer funciones al alcance global
+		(window as any).editPost = editPost;
+		(window as any).newPost = newPost;
+		(window as any).clearForm = clearForm;
+		(window as any).deletePost = deletePost;
+
+		// Esperar a que Quill se cargue del CDN
+		function waitForQuill() {
+			if (typeof Quill !== 'undefined') {
+				initQuill();
+			} else {
+				setTimeout(waitForQuill, 100);
+			}
+		}
+
+		// Inicializar cuando el DOM esté listo
+		if (document.readyState === 'loading') {
+			document.addEventListener('DOMContentLoaded', waitForQuill);
+		} else {
+			waitForQuill();
+		}
+	</script>
+</body>
 </html>

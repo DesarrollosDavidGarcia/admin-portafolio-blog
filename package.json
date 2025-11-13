@@ -9,6 +9,9 @@
     "astro": "astro"
   },
   "dependencies": {
-    "astro": "^5.15.6"
+    "@popperjs/core": "^2.11.8",
+    "@supabase/supabase-js": "^2.81.1",
+    "astro": "^5.15.6",
+    "bootstrap": "^5.3.8"
   }
 }

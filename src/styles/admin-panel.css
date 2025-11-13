@@ -1,0 +1,39 @@
+/* Estilos personalizados para el panel de administración */
+
+.post-item.active {
+  background-color: #e7f1ff;
+  border-left: 3px solid #0d6efd;
+}
+
+.post-item:hover {
+  background-color: #f8f9fa;
+}
+
+.post-list-container {
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+/* Estilos para el editor Quill */
+#editor {
+  height: 300px;
+}
+
+/* Animaciones suaves */
+.post-item {
+  transition: background-color 0.2s ease;
+}
+
+/* Badges y estados */
+.status-published {
+  color: #198754;
+}
+
+.status-draft {
+  color: #6c757d;
+}
+
+.badge-featured {
+  background-color: #ffc107;
+  color: #000;
+}

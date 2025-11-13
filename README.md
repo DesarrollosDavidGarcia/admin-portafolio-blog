@@ -1,43 +1,110 @@
-# Astro Starter Kit: Minimal
+# 🔐 Admin Blog - Panel de Administración
 
-```sh
-npm create astro@latest -- --template minimal
+Panel de administración para gestionar posts del blog almacenados en Supabase.
+
+## 📚 Documentación Completa
+
+**👉 Ver [../portafolio-blog/PROJECT_INFO.md](../portafolio-blog/PROJECT_INFO.md)** para documentación completa del proyecto.
+
+## 🚀 Quick Start
+
+```bash
+# Instalar dependencias
+npm install
+
+# Configurar variables de entorno
+# Editar .env y agregar:
+PUBLIC_SUPABASE_URL=https://xxx.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=eyJhbGc...  # ⚠️ SERVICE ROLE KEY (no anon key)
+
+# Desarrollo
+npm run dev  # http://localhost:4322
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## ✨ Características
 
-## 🚀 Project Structure
+- ✅ **CRUD completo** de posts
+- ✅ **Editor WYSIWYG** con Quill.js
+- ✅ **Categorías y tags** multi-select
+- ✅ **SEO fields** completos
+- ✅ **Draft/Published** status
+- ✅ **Featured posts** toggle
+- ✅ **Responsive UI** con Bootstrap 5
 
-Inside of your Astro project, you'll see the following folders and files:
+## 📁 Estructura
 
-```text
-/
-├── public/
+```
+admin-blogs/
 ├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+│   ├── pages/
+│   │   └── index.astro          # Dashboard principal
+│   ├── components/admin/
+│   │   ├── PostList.astro       # Sidebar lista
+│   │   └── PostEditor.astro     # Formulario
+│   └── lib/
+│       ├── blog-service.ts      # Supabase queries
+│       └── supabase.ts          # Client con SERVICE ROLE KEY
+└── .env                         # ⚠️ Service Role Key aquí
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## 🔑 Variables de Entorno IMPORTANTES
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+```env
+# .env
+PUBLIC_SUPABASE_URL=https://tu-proyecto.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=eyJhbGc...  # ⚠️ NO usar anon key!
+```
 
-Any static assets, like images, can be placed in the `public/` directory.
+**⚠️ CRÍTICO**: Este panel usa `SUPABASE_SERVICE_ROLE_KEY` (NO anon key) para bypass RLS y poder crear/editar/eliminar sin restricciones.
 
-## 🧞 Commands
+## 🎯 Cómo Usar
 
-All commands are run from the root of the project, from a terminal:
+### Crear Post
+1. Click **"+ Nuevo"**
+2. Llenar **slug** (ej: `mi-post`), título, descripción
+3. Escribir contenido en editor Quill
+4. Seleccionar categorías y tags (Ctrl+click múltiple)
+5. Toggle **Publicado** / **Destacado** si aplica
+6. **Guardar**
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+### Editar Post
+1. Click en post de la lista sidebar
+2. Editar campos
+3. **Guardar**
 
-## 👀 Want to learn more?
+### Eliminar Post
+1. Seleccionar post
+2. Click **"Eliminar"** (botón rojo)
+3. Confirmar
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+## 🐛 Troubleshooting
+
+### Error: "Quill is not defined"
+Ya resuelto con `waitForQuill()` polling function.
+
+### Error: "Functions not defined"
+Ya resuelto exponiendo funciones a `window` object.
+
+### Error: RLS Policy
+Verificar que usas `SUPABASE_SERVICE_ROLE_KEY` en `.env` (NO anon key).
+
+## 🔒 Seguridad
+
+**⚠️ IMPORTANTE**:
+- Este panel NO tiene autenticación
+- Solo para uso interno
+- NO exponer a producción sin auth
+- Service Role Key tiene permisos totales
+
+## 📦 Stack
+
+- **Astro** 5.1.1
+- **Bootstrap** 5.3.3
+- **Quill.js** 1.3.6 (CDN)
+- **Supabase** (@supabase/supabase-js)
+- **TypeScript**
+
+---
+
+**Portafolio**: [../portafolio-blog/](../portafolio-blog/)
+**Documentación**: [PROJECT_INFO.md](../portafolio-blog/PROJECT_INFO.md)
